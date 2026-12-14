@@ -207,6 +207,7 @@ test("public signup requires admin approval and admin page works on mobile", asy
 }, info) => {
   const email = `${info.project.name}-${Date.now()}@example.test`
   await page.goto("/register")
+  await expect(page.getByText(/審核通過後，我們會寄送通知/)).toBeVisible()
   await expect(page.getByRole("contentinfo")).toContainText("Canis")
   await page
     .getByRole("textbox", { name: "名稱", exact: true })

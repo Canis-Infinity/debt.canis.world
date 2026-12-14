@@ -187,7 +187,7 @@ export function AuthForm({ register = false }: { register?: boolean }) {
               </h2>
               <p className="mt-2 mb-7 text-sm text-muted-foreground">
                 {register
-                  ? "公開註冊，經管理員核准後啟用。"
+                  ? "管理員審核通過後，我們會寄送通知到您的註冊信箱。"
                   : "登入查看你的債務與還款進度。"}
               </p>
               <form onSubmit={submit} noValidate aria-busy={pending}>

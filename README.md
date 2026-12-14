@@ -120,3 +120,5 @@ npm run test:e2e
 - `components/ui/`：shadcn CLI 產生的原生元件；功能組合放在外層，避免改動原生樣式。
 
 依賴方向為畫面／hooks → services → API client；services 不反向引用畫面元件。新增 API 請先擴充 service，再接入表單及通知。
+
+管理員核准註冊申請後，系統會寄送電子郵件到申請人的註冊信箱。恢復停用帳號時不會重寄。
