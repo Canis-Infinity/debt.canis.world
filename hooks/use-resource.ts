@@ -6,7 +6,6 @@ import { useCallback, useEffect, useState } from "react"
 export function useResource<T>(
   fetcher: (signal?: AbortSignal) => Promise<T>,
   initial: T,
-  loadingTitle: string,
   enabled = true
 ) {
   const [data, setData] = useState(initial)
@@ -14,27 +13,25 @@ export function useResource<T>(
   const [error, setError] = useState("")
   const load = useCallback(
     (signal?: AbortSignal) => {
-      const id = toast.add({ title: loadingTitle, type: "loading", timeout: 0 })
       return fetcher(signal)
         .then((result) => {
           if (!signal?.aborted) {
             setData(result)
             setError("")
           }
-          toast.close(id)
         })
         .catch((err) => {
           if (!signal?.aborted) {
             const message = err instanceof Error ? err.message : "載入失敗"
             setError(message)
-            toast.update(id, { title: message, type: "error", timeout: 7000 })
-          } else toast.close(id)
+            toast.add({ title: message, type: "error", timeout: 7000 })
+          }
         })
         .finally(() => {
           if (!signal?.aborted) setLoading(false)
         })
     },
-    [fetcher, loadingTitle]
+    [fetcher]
   )
   useEffect(() => {
     if (!enabled) return

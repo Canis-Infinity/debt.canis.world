@@ -122,3 +122,7 @@ npm run test:e2e
 依賴方向為畫面／hooks → services → API client；services 不反向引用畫面元件。新增 API 請先擴充 service，再接入表單及通知。
 
 管理員核准註冊申請後，系統會寄送電子郵件到申請人的註冊信箱。恢復停用帳號時不會重寄。
+
+## 操作通知
+
+使用 [shadcn Base UI Toast](https://ui.shadcn.com/docs/components/base/toast)。單次提示使用 `toast.add`，非同步操作使用 `toast.promise` 在同一則通知中呈現進度和結果。失敗時 Promise 仍會拒絕，呼叫端須處理失敗並保留可重試的狀態。可取消的清單載入由 Skeleton 顯示進度，取消時不顯示錯誤。

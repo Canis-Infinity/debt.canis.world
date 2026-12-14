@@ -54,7 +54,7 @@ export function AdminContent() {
     loading,
     error,
     load,
-  } = useResource(listUsers, [], "正在載入帳號…")
+  } = useResource(listUsers, [])
   const [filter, setFilter] = useState("pending")
   const [query, setQuery] = useState("")
   const [actionOpen, setActionOpen] = useState(false)

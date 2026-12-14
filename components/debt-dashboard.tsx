@@ -50,7 +50,7 @@ function DebtContent() {
     loading,
     error,
     load,
-  } = useResource(listDebts, [], "正在載入債務…", !!user)
+  } = useResource(listDebts, [], !!user)
   const [query, setQuery] = useState("")
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState<number>(DEFAULT_PAGE_SIZE)
