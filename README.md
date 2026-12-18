@@ -28,10 +28,10 @@ Calendar 使用 `react-day-picker` 9.x，以維持官方元件的日期欄寬；
 先依 `../backend` 的既有方式啟動 Express＋MongoDB，再在本目錄執行：
 
 ```bash
-docker compose up -d --force-recreate
+docker compose up -d --build --force-recreate
 ```
 
-網址為 `http://localhost:7345`。容器啟動時執行 `npm ci` 與 production build，第一次需等候依賴與字體下載。
+網址為 `http://localhost:7345`。建置映像時執行 `npm ci` 與 production build，第一次需等候依賴與字體下載。
 
 Compose 預設透過 `http://host.docker.internal:7344` 存取後端，不需建立 `.env`。可設定 `DEBT_PORT` 修改對外 port、`INTERNAL_API_BASE_URL` 修改後端位址。每個 repo 保持獨立 Compose。
 
@@ -48,7 +48,7 @@ npm run create-debt-admin
 或在既有 backend 容器內執行：
 
 ```bash
-docker exec -it backend_canis_world npm run create-debt-admin
+docker exec -it backend_canis_world node scripts/create-debt-admin.js
 ```
 
 互動輸入名稱、email、至少 12 字元的密碼（最多 72 UTF-8 bytes）。密碼不放命令列。已存在的債務帳號需要互動確認才升級／重設；此操作會使該帳號的舊 session 失效。不會變更其他網站帳號。
@@ -128,3 +128,9 @@ npm run test:e2e
 ## 操作通知
 
 使用 [shadcn Base UI Toast](https://ui.shadcn.com/docs/components/base/toast)。單次提示使用 `toast.add`，非同步操作使用 `toast.promise` 在同一則通知中呈現進度和結果。失敗時 Promise 仍會拒絕，呼叫端須處理失敗並保留可重試的狀態。可取消的清單載入由 Skeleton 顯示進度，取消時不顯示錯誤。
+
+## 正式映像維護
+
+使用 Docker BuildKit 與 Node.js 24 多階段建置。更新程式後執行 `docker compose up -d --build`。更新基底時核對 Dockerfile 的版本及 SHA-256，執行 `docker compose build --pull --no-cache` 再執行 `docker compose up -d`，確保 Alpine 安全更新重新套用。正式映像不含 npm，請在有 npm 的建置環境執行 `npm audit`。
+
+映像只帶入 Next.js standalone 伺服器和靜態資源，以非 root 帳號執行。部署後驗證首頁與靜態資源。
