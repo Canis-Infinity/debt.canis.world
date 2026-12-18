@@ -99,6 +99,8 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
+桌面與手機測試分別啟動獨立的臨時資料庫，避免前一輪的借款紀錄及登入限流影響下一輪。
+
 測試會自行啟動臨時 MongoDB、`17444` API 與 `17345` 前端；完全不使用現有 MongoDB 資料。涵蓋手機／桌面 CRUD、欄位錯誤、註冊核准、管理員頁面、320–1440px 溢位檢查，以及 PWA 離線行為。測試帳密僅存在臨時測試環境。
 
 所有 commit／push 必須使用 `@canis22788/git-czx`；commit 的 subject、body 為中文，scope 不使用專案名稱。

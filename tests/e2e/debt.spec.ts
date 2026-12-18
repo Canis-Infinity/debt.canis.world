@@ -27,6 +27,34 @@ test("borrowing, validation, repayment defaults, editing, deletion and responsiv
     (event: { slot: string; closing: boolean }) => motion.push(event)
   )
   await page.addInitScript(() => {
+    const record = (slot: string, closing: boolean) =>
+      (
+        window as unknown as { recordMotion: (value: unknown) => void }
+      ).recordMotion({ slot, closing })
+    // Base UI can unmount the popup before Chromium dispatches animationstart.
+    // Observe the actual CSS exit animation and only record it if it finishes.
+    new MutationObserver((changes) => {
+      for (const { target } of changes) {
+        if (!(target instanceof HTMLElement)) continue
+        const slot = target.dataset.slot
+        if (
+          slot !== "alert-dialog-content" ||
+          !target.hasAttribute("data-closed")
+        )
+          continue
+        for (const animation of target.getAnimations()) {
+          if (
+            animation instanceof CSSAnimation &&
+            animation.animationName === "exit"
+          ) {
+            void animation.finished.then(
+              () => record(slot, true),
+              () => undefined
+            )
+          }
+        }
+      }
+    }).observe(document, { subtree: true, attributeFilter: ["data-closed"] })
     for (const type of ["animationstart", "transitionrun"]) {
       document.addEventListener(
         type,
@@ -41,14 +69,11 @@ test("borrowing, validation, repayment defaults, editing, deletion and responsiv
               "sheet-content",
             ].includes(slot)
           ) {
-            ;(
-              window as unknown as { recordMotion: (value: unknown) => void }
-            ).recordMotion({
+            record(
               slot,
-              closing:
-                target.hasAttribute("data-closed") ||
-                target.hasAttribute("data-ending-style"),
-            })
+              target.hasAttribute("data-closed") ||
+                target.hasAttribute("data-ending-style")
+            )
           }
         },
         true
@@ -167,6 +192,9 @@ test("borrowing, validation, repayment defaults, editing, deletion and responsiv
     .getByRole("alertdialog")
     .getByRole("button", { name: "取消" })
     .click()
+  await expect(page.locator('[data-slot="alert-dialog-content"]')).toHaveCount(
+    0
+  )
   await expect(
     page.getByRole("heading", { name: "還款紀錄 · 1 筆" })
   ).toBeVisible()
